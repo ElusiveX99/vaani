@@ -195,20 +195,18 @@ html { scroll-padding-top: 5rem; }
 }
 
 
-/* Fluid conference workspace: panels respond to available space rather than
-   assuming one permanent desktop arrangement. */
+/* Fluid conference workspace: the layout responds to the space the
+   conference actually has, not to one permanent desktop furniture plan. */
 .conference-main-grid {
   display: grid;
   min-width: 0;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  container: conference-workspace / inline-size;
 }
 .conference-main-grid-with-reader {
   grid-template-rows: minmax(16rem, 1.1fr) minmax(12rem, .9fr);
-}
-.conference-main-grid-readerless {
-  grid-template-rows: minmax(0, 1fr);
 }
 @media (min-width: 900px) {
   .conference-main-grid-with-reader {
@@ -233,13 +231,29 @@ html { scroll-padding-top: 5rem; }
   }
 }
 
+/* The workspace can also be embedded in a narrower region. Container queries
+   let the composition respond to that actual region instead of the viewport. */
+@container conference-workspace (width < 900px) {
+  .conference-main-grid-with-reader {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(15rem, 1.05fr) minmax(12rem, .95fr);
+  }
+}
+@container conference-workspace (width >= 900px) and (width < 1180px) {
+  .conference-main-grid-with-reader {
+    grid-template-columns: minmax(0, 1.15fr) minmax(17rem, .65fr);
+  }
+}
+@container conference-workspace (width >= 1180px) {
+  .conference-main-grid-with-reader {
+    grid-template-columns: minmax(0, 1.5fr) minmax(19rem, .5fr);
+  }
+}
+
 /* Responsive conference stage: the document and participant gallery share
    the available space instead of forcing either region to a fixed viewport. */
 .vaani-participant-grid {
   display: grid;
-  /* Let the available stage width decide the number and size of columns.
-     Tiles may grow when there is room and contract before the gallery
-     needs to force a horizontal scroll. */
   grid-template-columns: repeat(
     auto-fit,
     minmax(min(100%, clamp(12rem, 28vw, 22rem)), 1fr)
@@ -281,6 +295,16 @@ html { scroll-padding-top: 5rem; }
 .vaani-participant-tile .lk-participant-tile > * {
   min-height: 0;
 }
+
+/* A single-presenter workspace gets more breathing room. As the gallery
+   grows, the same auto-fit system naturally settles into smaller tiles. */
+.vaani-participant-grid[data-participant-count="1"] {
+  grid-template-columns: minmax(0, min(42rem, 100%));
+  justify-content: center;
+}
+.vaani-participant-grid[data-participant-count="2"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
 @media (max-width: 639px) {
   .vaani-participant-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 16rem));
@@ -289,6 +313,9 @@ html { scroll-padding-top: 5rem; }
   .vaani-participant-tile {
     max-width: 16rem;
     aspect-ratio: 4 / 3;
+  }
+  .vaani-participant-grid[data-participant-count="1"] {
+    grid-template-columns: minmax(0, 100%);
   }
 }
 @media (min-width: 1024px) {
