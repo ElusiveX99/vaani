@@ -16,7 +16,7 @@ type Props = {
   localUserId: string;
 };
 
-export default function GaayanDarshan({ sessionId, localUserId }: Props) {
+export default function GaayanDarshan({ sessionId }: Props) {
   const { event } = useConferenceRealtime();
   const [active, setActive] = useState(false);
   const [darshan, setDarshan] = useState<DarshanRecord | null>(null);
@@ -148,9 +148,16 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[80] overflow-hidden bg-[#241c24] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(174,126,139,.16),transparent_48%),linear-gradient(180deg,#2d2029_0%,#211a21_58%,#171318_100%)]" />
-      <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "radial-gradient(circle,rgba(255,255,255,.7) .55px,transparent .55px)", backgroundSize: "18px 18px" }} />
+    <div className="fixed inset-0 z-[80] overflow-hidden bg-[#171318] text-white">
+      {darshan?.image_url && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 scale-110 bg-cover bg-center opacity-30 blur-3xl"
+          style={{ backgroundImage: `url("${darshan.image_url}")` }}
+        />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(35,24,31,.72)_0%,rgba(23,19,24,.9)_58%,rgba(17,14,18,.96)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(174,126,139,.14),transparent_48%)]" />
 
       <div className="relative flex h-full min-h-0 flex-col">
         <div className="flex shrink-0 items-center justify-between px-4 py-4 sm:px-8 sm:py-6">
@@ -202,11 +209,7 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
                 <p className="mt-3 max-w-md font-display text-sm leading-7 text-white/45 sm:text-base">
                   Darshan artwork is not available for this selection yet.
                 </p>
-                {localUserId && (
-                  <p className="mt-5 text-[10px] tracking-[.18em] text-white/20">
-                    Vaani
-                  </p>
-                )}
+
                 {ornament}
               </div>
             )}
