@@ -22,6 +22,7 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
   const [darshan, setDarshan] = useState<DarshanRecord | null>(null);
   const [busy, setBusy] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [imageReady, setImageReady] = useState(false);
 
   const loadState = useCallback(async () => {
     const supabase = createClient();
@@ -38,6 +39,7 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
 
     const isActive = state?.is_active === true;
     setActive(isActive);
+    setImageReady(false);
 
     if (!isActive || !state?.darshan_id) {
       setDarshan(null);
@@ -173,13 +175,22 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
         <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 sm:px-8">
           <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center py-8 sm:py-12">
             {darshan?.image_url ? (
-              <div className="relative max-h-[72svh] w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[#d8bd9a]/18 bg-black/10 shadow-[0_30px_120px_rgba(0,0,0,.35)]">
+              <div className="relative flex max-h-[72svh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-[2rem] border border-[#d8bd9a]/18 bg-black/10 shadow-[0_30px_120px_rgba(0,0,0,.35)]">
                 <img
                   src={darshan.image_url}
                   alt={darshan.alt_text}
-                  className="mx-auto block max-h-[72svh] w-full object-contain"
+                  className={`mx-auto block max-h-[72svh] w-full object-contain transition-opacity duration-500 ${imageReady ? "opacity-100" : "opacity-0"}`}
                   draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  onLoad={() => setImageReady(true)}
+                  onError={() => setImageReady(false)}
                 />
+                {!imageReady && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="h-7 w-7 animate-pulse rounded-full border border-[#d8bd9a]/30 border-t-[#ead8c0]/80" />
+                  </div>
+                )}
                 <div className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/[0.08]" />
               </div>
             ) : (
@@ -189,7 +200,7 @@ export default function GaayanDarshan({ sessionId, localUserId }: Props) {
                   Darshan
                 </p>
                 <p className="mt-3 max-w-md font-display text-sm leading-7 text-white/45 sm:text-base">
-                  Shree Hit Harivansh Mahaprabhu ka roop yahan prakat hoga.
+                  Darshan artwork is not available for this selection yet.
                 </p>
                 {localUserId && (
                   <p className="mt-5 text-[10px] tracking-[.18em] text-white/20">
