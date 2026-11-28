@@ -961,7 +961,10 @@ function ConferenceWorkspace({
         <section className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--conference-line)] bg-[#211d24]">
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             <div className="relative min-h-full">
-              <div className="vaani-participant-grid">
+              <div
+                className="vaani-participant-grid"
+                data-participant-count={Math.max(1, remoteParticipants.length + 1)}
+              >
               {tracks.map((trackRef) => {
                 const participant = trackRef.participant;
                 const cameraOff =
