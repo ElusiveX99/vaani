@@ -928,9 +928,9 @@ function ConferenceWorkspace({
       <main
         className={`conference-main-grid min-h-0 flex-1 gap-2 p-2 lg:gap-3 lg:p-3 ${
           readerAvailable ? "conference-main-grid-with-reader" : "conference-main-grid-readerless"
-        } ${chatOpen ? "conference-main-grid-chat-open" : ""}`}
+        }`}
       >        {readerAvailable && (
-          <section className={`conference-reader-pane min-h-0 min-w-0 overflow-hidden rounded-xl border border-[var(--conference-line)] bg-[#211d24] ${chatOpen ? "hidden lg:block" : ""}`}>
+          <section className={`conference-reader-pane min-h-0 min-w-0 overflow-hidden rounded-xl border border-[var(--conference-line)] bg-[#211d24]`}>
             <SynchronizedReader
               sessionId={sessionId}
               onDocumentAvailabilityChange={handleDocumentAvailabilityChange}
