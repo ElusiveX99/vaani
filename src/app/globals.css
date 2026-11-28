@@ -195,6 +195,53 @@ html { scroll-padding-top: 5rem; }
 }
 
 
+/* Fluid conference workspace: panels respond to available space rather than
+   assuming one permanent desktop arrangement. */
+.conference-main-grid {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.conference-main-grid-with-reader {
+  grid-template-rows: minmax(16rem, 1.1fr) minmax(12rem, .9fr);
+}
+.conference-main-grid-readerless {
+  grid-template-rows: minmax(0, 1fr);
+}
+.conference-main-grid-chat-open .conference-reader-pane {
+  display: none;
+}
+@media (min-width: 900px) {
+  .conference-main-grid-with-reader {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, .42fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .conference-main-grid-chat-open {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, .42fr);
+  }
+  .conference-main-grid-chat-open .conference-reader-pane {
+    display: block;
+  }
+}
+@media (min-width: 1280px) {
+  .conference-main-grid-with-reader {
+    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, .55fr);
+  }
+}
+@media (max-width: 899px) {
+  .conference-main-grid {
+    overflow-y: auto;
+    align-content: stretch;
+  }
+}
+@media (max-width: 639px) {
+  .conference-main-grid-with-reader {
+    grid-template-rows: minmax(14rem, 1.15fr) minmax(12rem, .85fr);
+  }
+}
+
 /* Responsive conference stage: the document and participant gallery share
    the available space instead of forcing either region to a fixed viewport. */
 .vaani-participant-grid {
