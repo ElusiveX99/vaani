@@ -41,30 +41,6 @@ create policy "Accepted members can view Darshan library"
     )
   );
 
-drop policy if exists "Session managers can manage Darshan library" on public.darshan_library;
-create policy "Session managers can manage Darshan library"
-  on public.darshan_library
-  for all
-  to authenticated
-  using (
-    exists (
-      select 1
-      from public.session_members sm
-      where sm.user_id = (select auth.uid())
-        and sm.status = 'accepted'
-        and sm.role in ('organizer', 'in_charge', 'admin')
-    )
-  )
-  with check (
-    exists (
-      select 1
-      from public.session_members sm
-      where sm.user_id = (select auth.uid())
-        and sm.status = 'accepted'
-        and sm.role in ('organizer', 'in_charge', 'admin')
-    )
-  );
-
 drop policy if exists "Accepted members can view session Darshan state" on public.session_darshan_state;
 create policy "Accepted members can view session Darshan state"
   on public.session_darshan_state
