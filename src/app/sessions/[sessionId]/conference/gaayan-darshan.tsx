@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useConferenceRealtime } from "./conference-realtime-provider";
 
@@ -22,8 +22,11 @@ export default function GaayanDarshan({ sessionId }: Props) {
   const [busy, setBusy] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [imageReady, setImageReady] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const loadGeneration = useRef(0);
 
   const loadState = useCallback(async () => {
+    const generation = ++loadGeneration.current;
     const supabase = createClient();
     const { data: state, error } = await supabase
       .from("session_darshan_state")
@@ -31,6 +34,7 @@ export default function GaayanDarshan({ sessionId }: Props) {
       .eq("session_id", sessionId)
       .maybeSingle();
 
+    if (generation !== loadGeneration.current) return;
     if (error) {
       console.error("Darshan state could not be loaded:", error);
       return;
@@ -39,6 +43,7 @@ export default function GaayanDarshan({ sessionId }: Props) {
     const isActive = state?.is_active === true;
     setActive(isActive);
     setImageReady(false);
+    setImageFailed(false);
 
     if (!isActive || !state?.darshan_id) {
       setDarshan(null);
@@ -51,6 +56,7 @@ export default function GaayanDarshan({ sessionId }: Props) {
       .eq("id", state.darshan_id)
       .maybeSingle();
 
+    if (generation !== loadGeneration.current) return;
     if (imageError) {
       console.error("Darshan artwork could not be loaded:", imageError);
       return;
@@ -58,6 +64,10 @@ export default function GaayanDarshan({ sessionId }: Props) {
 
     setDarshan(image);
   }, [sessionId]);
+
+  useEffect(() => () => {
+    loadGeneration.current += 1;
+  }, []);
 
   useEffect(() => {
     const initialLoadTimer = window.setTimeout(() => {
@@ -200,12 +210,19 @@ export default function GaayanDarshan({ sessionId }: Props) {
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  onLoad={() => setImageReady(true)}
-                  onError={() => setImageReady(false)}
+                  onLoad={() => { setImageReady(true); setImageFailed(false); }}
+                  onError={() => { setImageReady(false); setImageFailed(true); }}
                 />
-                {!imageReady && (
+                {!imageReady && !imageFailed && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <span className="h-7 w-7 animate-pulse rounded-full border border-[#d8bd9a]/30 border-t-[#ead8c0]/80" />
+                  </div>
+                )}
+                {imageFailed && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#171318]/80 px-6 text-center">
+                    <p className="max-w-sm font-display text-sm leading-7 text-white/60">
+                      This Darshan artwork could not be loaded. Please try again later.
+                    </p>
                   </div>
                 )}
                 <div className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/[0.08]" />
