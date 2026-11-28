@@ -210,19 +210,10 @@ html { scroll-padding-top: 5rem; }
 .conference-main-grid-readerless {
   grid-template-rows: minmax(0, 1fr);
 }
-.conference-main-grid-chat-open .conference-reader-pane {
-  display: none;
-}
 @media (min-width: 900px) {
   .conference-main-grid-with-reader {
     grid-template-columns: minmax(0, 1fr) minmax(18rem, .42fr);
     grid-template-rows: minmax(0, 1fr);
-  }
-  .conference-main-grid-chat-open {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, .42fr);
-  }
-  .conference-main-grid-chat-open .conference-reader-pane {
-    display: block;
   }
 }
 @media (min-width: 1280px) {
