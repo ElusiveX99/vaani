@@ -1026,7 +1026,8 @@ function ConferenceWorkspace({
         </section>
       </main>
 
-          <div className={`relative z-30 flex h-16 shrink-0 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24] px-2 transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-35 hover:opacity-100"}`}>
+          <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24]/90 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-35"}`}>
+            <div className="pointer-events-auto flex min-h-10 items-center justify-center gap-1.5 rounded-xl sm:gap-2">
             <MediaButton
               icon="mic"
               label="Mic"
@@ -1185,13 +1186,14 @@ function ConferenceWorkspace({
                 }
               />
             </button>
+            </div>
           </div>
 
           {mediaError && (
             <div
               role="alert"
               aria-live="assertive"
-              className="absolute bottom-[76px] left-2 right-2 z-50 flex items-start gap-3 rounded-lg border border-white/10 bg-[#211d24]/95 px-3 py-3 text-xs leading-relaxed text-white/80 shadow-xl sm:left-4 sm:right-4"
+              className="absolute bottom-20 left-2 right-2 z-50 sm:bottom-24 flex items-start gap-3 rounded-lg border border-white/10 bg-[#211d24]/95 px-3 py-3 text-xs leading-relaxed text-white/80 shadow-xl sm:left-4 sm:right-4"
             >
               <p className="min-w-0 flex-1">
                 {mediaError}
