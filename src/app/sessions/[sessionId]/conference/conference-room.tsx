@@ -30,6 +30,7 @@ import DocumentLibrary from "./document-library";
 import ModerationPanel from "./moderation-panel";
 import PersistentChat from "./persistent-chat";
 import SynchronizedReader from "./synchronized-reader";
+import GaayanDarshan from "./gaayan-darshan";
 import ConferenceRealtimeProvider, { useConferenceRealtime } from "./conference-realtime-provider";
 import { createClient } from "@/lib/supabase/client";
 import ProfileAvatar from "@/components/profile-avatar";
@@ -904,7 +905,8 @@ function ConferenceWorkspace({
 
         <section className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--conference-line)] bg-[#211d24]">
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            <div className="vaani-participant-grid">
+            <div className="relative min-h-full">
+              <div className="vaani-participant-grid">
               {tracks.map((trackRef) => {
                 const participant = trackRef.participant;
                 const cameraOff =
@@ -943,6 +945,8 @@ function ConferenceWorkspace({
                   </div>
                 );
               })}
+              </div>
+              <GaayanDarshan sessionId={sessionId} localUserId={localUserId} />
             </div>
           </div>
 
