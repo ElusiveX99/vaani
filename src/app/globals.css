@@ -237,19 +237,23 @@ html { scroll-padding-top: 5rem; }
    the available space instead of forcing either region to a fixed viewport. */
 .vaani-participant-grid {
   display: grid;
-  /* A lone participant should remain a modest tile, not expand to fill
-     the entire stage. Additional participants create balanced columns. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 20rem));
-  justify-content: center;
+  /* Let the available stage width decide the number and size of columns.
+     Tiles may grow when there is room and contract before the gallery
+     needs to force a horizontal scroll. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, clamp(12rem, 28vw, 22rem)), 1fr)
+  );
   align-content: start;
-  gap: .65rem;
+  gap: clamp(.5rem, 1vw, .8rem);
   width: 100%;
   min-width: 0;
 }
 .vaani-participant-tile {
   position: relative;
   width: 100%;
-  max-width: 20rem;
+  max-width: 24rem;
+  justify-self: center;
   aspect-ratio: 16 / 10;
   min-height: 0;
   min-width: 0;
