@@ -197,13 +197,15 @@ html { scroll-padding-top: 5rem; }
 
 /* Fluid conference workspace: the layout responds to the space the
    conference actually has, not to one permanent desktop furniture plan. */
+.conference-shell {
+  container: conference-workspace / inline-size;
+}
 .conference-main-grid {
   display: grid;
   min-width: 0;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  container: conference-workspace / inline-size;
 }
 .conference-main-grid-with-reader {
   grid-template-rows: minmax(16rem, 1.1fr) minmax(12rem, .9fr);
