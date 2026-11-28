@@ -23,7 +23,8 @@ export type ConferenceRealtimeTable =
   | "session_members"
   | "session_notifications"
   | "session_join_requests"
-  | "sessions";
+  | "sessions"
+  | "session_darshan_state";
 
 export type ConferenceRealtimeEvent = {
   sessionId: string;
@@ -65,6 +66,7 @@ const REALTIME_TABLES = [
   { table: "session_notifications", filterColumn: "session_id" },
   { table: "session_join_requests", filterColumn: "session_id" },
   { table: "sessions", filterColumn: "id" },
+  { table: "session_darshan_state", filterColumn: "session_id" },
 ] as const;
 
 export default function ConferenceRealtimeProvider({
