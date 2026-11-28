@@ -856,21 +856,15 @@ function ConferenceWorkspace({
   }
 
   function toggleChat() {
-    setParticipantsOpen(
-      false
-    );
-
-    setChatOpen(
-      (current) => !current
-    );
+    setParticipantsOpen(false);
+    setWorkspaceOpen(false);
+    setChatOpen((current) => !current);
   }
 
   function toggleParticipants() {
     setChatOpen(false);
-
-    setParticipantsOpen(
-      (current) => !current
-    );
+    setWorkspaceOpen(false);
+    setParticipantsOpen((current) => !current);
   }
 
   return (
