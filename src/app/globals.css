@@ -924,3 +924,27 @@ button[data-submitting="true"]::after {
   .landing-experience__step + .landing-experience__step { border-top: 1px solid rgba(89,59,83,.17); border-left: 0; padding-left: 0; }
   .landing-experience__step p { min-height: 0; margin-bottom: .9rem; }
 }
+/* Let the composition give a speaking Sakhi more visual presence without
+   remounting the LiveKit tile or changing the participant list structure. */
+.vaani-participant-tile[data-speaking="true"] {
+  z-index: 2;
+  transform: scale(1.012);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vaani-participant-tile[data-speaking="true"] { transform: none; }
+}
+
+/* Temporary conference controls should disappear completely when idle, rather
+   than leaving a faint permanent bar over the shared workspace. */
+.conference-shell > .pointer-events-none {
+  will-change: opacity, transform;
+}
+
+/* The reader remains a first-class workspace surface, but the surrounding
+   stage owns its overflow so opening transient surfaces never changes the
+   document's scroll position or dimensions. */
+.conference-reader-pane {
+  contain: layout paint;
+  min-height: 0;
+}
