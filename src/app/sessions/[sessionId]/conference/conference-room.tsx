@@ -354,7 +354,6 @@ function ConferenceWorkspace({
 
   const [controlsVisible, setControlsVisible] = useState(true);
   const controlsHideTimer = useRef<number | null>(null);
-
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (controlsHideTimer.current !== null) window.clearTimeout(controlsHideTimer.current);
@@ -363,6 +362,10 @@ function ConferenceWorkspace({
       controlsHideTimer.current = null;
     }, 4200);
   }, []);
+
+  const handleConferenceSurfaceFocus = useCallback(() => {
+    revealControls();
+  }, [revealControls]);
 
   useEffect(() => {
     revealControls();
@@ -892,8 +895,9 @@ function ConferenceWorkspace({
   return (
     <div
       className="conference-shell flex min-h-0 flex-1 flex-col"
-      onPointerMove={revealControls}
-      onPointerDown={revealControls}
+      onPointerMove={handleConferenceSurfaceFocus}
+      onPointerDown={handleConferenceSurfaceFocus}
+      onFocusCapture={handleConferenceSurfaceFocus}
     >
       <header className="conference-toolbar flex h-14 shrink-0 items-center justify-between border-b px-4 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
