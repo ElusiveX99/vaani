@@ -251,6 +251,7 @@ html { scroll-padding-top: 5rem; }
 }
 .vaani-participant-tile {
   position: relative;
+  contain: layout paint;
   width: 100%;
   max-width: 24rem;
   justify-self: center;
