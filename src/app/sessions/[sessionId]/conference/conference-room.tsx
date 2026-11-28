@@ -389,8 +389,19 @@ function ConferenceWorkspace({
   const localUserId = getLiveKitUserId(localParticipant);
   const [membershipRole, setMembershipRole] = useState("participant");
   const [membershipCanControlReader, setMembershipCanControlReader] = useState(false);
-  const [connectionState] = useState(room.state);
+  const [connectionState, setConnectionState] = useState(room.state);
   const { status: realtimeStatus } = useConferenceRealtime();
+
+  useEffect(() => {
+    const handleConnectionStateChanged = (state: typeof room.state) => {
+      setConnectionState(state);
+    };
+
+    room.on(RoomEvent.ConnectionStateChanged, handleConnectionStateChanged);
+    return () => {
+      room.off(RoomEvent.ConnectionStateChanged, handleConnectionStateChanged);
+    };
+  }, [room]);
 
   useEffect(() => {
     if (!localUserId) return;
