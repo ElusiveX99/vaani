@@ -60,16 +60,24 @@ export default function GaayanDarshan({ sessionId }: Props) {
   }, [sessionId]);
 
   useEffect(() => {
-    void loadState();
+    const initialLoadTimer = window.setTimeout(() => {
+      void loadState();
+    }, 0);
+    return () => window.clearTimeout(initialLoadTimer);
   }, [loadState]);
 
   useEffect(() => {
     if (
-      event?.sessionId === sessionId &&
-      event.table === "session_darshan_state"
+      event?.sessionId !== sessionId ||
+      event.table !== "session_darshan_state"
     ) {
-      void loadState();
+      return;
     }
+
+    const refreshTimer = window.setTimeout(() => {
+      void loadState();
+    }, 0);
+    return () => window.clearTimeout(refreshTimer);
   }, [event, loadState, sessionId]);
 
   const enterDarshan = useCallback(async () => {
@@ -182,6 +190,8 @@ export default function GaayanDarshan({ sessionId }: Props) {
           <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center py-8 sm:py-12">
             {darshan?.image_url ? (
               <div className="relative flex max-h-[78svh] w-full max-w-6xl items-center justify-center overflow-hidden rounded-[2rem] border border-[#d8bd9a]/18 bg-black/10 px-2 py-2 shadow-[0_30px_120px_rgba(0,0,0,.35)] sm:px-4 sm:py-4">
+                {/* External Darshan artwork is stored as arbitrary user-managed URLs; keep its original source and dimensions. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={darshan.image_url}
                   alt={darshan.alt_text}
