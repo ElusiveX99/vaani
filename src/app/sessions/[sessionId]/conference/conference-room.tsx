@@ -468,6 +468,19 @@ function ConferenceWorkspace({
   const canManageDocuments = canManageParticipants;
   const canControlReader = membershipCanControlReader;
 
+  useEffect(() => {
+    if (!workspaceOpen) return;
+
+    const handleWorkspaceKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setWorkspaceOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleWorkspaceKeyDown);
+    return () => window.removeEventListener("keydown", handleWorkspaceKeyDown);
+  }, [workspaceOpen]);
+
   const handleDocumentAvailabilityChange =
     useCallback(
       (available: boolean) => {
@@ -862,10 +875,17 @@ function ConferenceWorkspace({
       </header>
 
       {workspaceOpen && (
-        <div
-          id="conference-workspace-panel"
-          className="absolute right-3 top-[4.5rem] z-50 flex max-h-[min(72svh,38rem)] w-[min(94vw,30rem)] flex-col gap-2 overflow-y-auto rounded-2xl border border-[var(--conference-line)] bg-[#302a34] p-3 shadow-2xl"
-        >
+        <>
+          <button
+            type="button"
+            aria-label="Minimize workspace"
+            onClick={() => setWorkspaceOpen(false)}
+            className="absolute inset-0 z-40 cursor-default bg-transparent"
+          />
+          <div
+            id="conference-workspace-panel"
+            className="absolute right-3 top-[4.5rem] z-50 flex max-h-[min(72svh,38rem)] w-[min(94vw,30rem)] flex-col gap-2 overflow-y-auto rounded-2xl border border-[var(--conference-line)] bg-[#302a34] p-3 shadow-2xl"
+          >
           <div className="flex items-center justify-between px-1">
             <p className="text-xs font-semibold text-white">Session workspace</p>
             <button
@@ -882,7 +902,8 @@ function ConferenceWorkspace({
             canManageDocuments={canManageDocuments}
           />
           <PdfUploader sessionId={sessionId} canManage={canManageDocuments} />
-        </div>
+          </div>
+        </>
       )}
 
       <main
