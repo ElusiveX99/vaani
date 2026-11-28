@@ -604,9 +604,12 @@ function ConferenceWorkspace({
     }
   );
 
-  const participantUserKey = [...new Set([localParticipant, ...remoteParticipants]
-    .map((participant) => getLiveKitUserId(participant))
-    .filter((id): id is string => Boolean(id)))].sort().join("|");
+  const participantUserKey = useMemo(
+    () => [...new Set([localParticipant, ...remoteParticipants]
+      .map((participant) => getLiveKitUserId(participant))
+      .filter((id): id is string => Boolean(id)))].sort().join("|"),
+    [localParticipant, remoteParticipants]
+  );
   const [participantProfiles, setParticipantProfiles] = useState<Record<string, { displayName: string; avatarUrl: string | null }>>({});
   useEffect(() => {
     let active = true;
