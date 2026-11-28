@@ -1012,7 +1012,7 @@ function ConferenceWorkspace({
                 );
               })}
               </div>
-              <GaayanDarshan sessionId={sessionId} localUserId={localUserId} />
+              <GaayanDarshan sessionId={sessionId} />
             </div>
           </div>
 
