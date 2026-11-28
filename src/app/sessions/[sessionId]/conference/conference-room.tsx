@@ -503,7 +503,7 @@ function ConferenceWorkspace({
   const canControlReader = membershipCanControlReader;
 
   useEffect(() => {
-    if (!workspaceOpen && !chatOpen) return;
+    if (!workspaceOpen && !chatOpen && !participantsOpen) return;
 
     const handleDismissibleSurfacePointerDown = (event: PointerEvent) => {
       const target = event.target;
@@ -540,7 +540,7 @@ function ConferenceWorkspace({
       document.removeEventListener("pointerdown", handleDismissibleSurfacePointerDown);
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [workspaceOpen, chatOpen]);
+  }, [workspaceOpen, chatOpen, participantsOpen]);
 
   const handleDocumentAvailabilityChange =
     useCallback(
@@ -939,9 +939,9 @@ function ConferenceWorkspace({
 
       {workspaceOpen && (
         <div
-            id="conference-workspace-panel"
-            className="absolute right-3 top-[4.5rem] z-50 flex max-h-[min(72svh,38rem)] w-[min(94vw,30rem)] flex-col gap-2 overflow-y-auto rounded-2xl border border-[var(--conference-line)] bg-[#302a34] p-3 shadow-2xl"
-          >
+          id="conference-workspace-panel"
+          className="absolute right-3 top-[4.5rem] z-50 flex max-h-[min(72svh,38rem)] w-[min(94vw,30rem)] flex-col gap-2 overflow-y-auto rounded-2xl border border-[var(--conference-line)] bg-[#302a34] p-3 shadow-2xl"
+        >
           <div className="flex items-center justify-between px-1">
             <p className="text-xs font-semibold text-white">Session workspace</p>
             <button
@@ -968,7 +968,8 @@ function ConferenceWorkspace({
         data-reader-active={readerAvailable ? "true" : "false"}
         data-chat-open={chatOpen ? "true" : "false"}
         data-participants-open={participantsOpen ? "true" : "false"}
-      >        {readerAvailable && (
+      >
+        {readerAvailable && (
           <section className={`conference-reader-pane min-h-0 min-w-0 overflow-hidden rounded-xl border border-[var(--conference-line)] bg-[#211d24]`}>
             <SynchronizedReader
               sessionId={sessionId}
