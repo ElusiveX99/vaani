@@ -352,6 +352,25 @@ function ConferenceWorkspace({
   const [mediaError, setMediaError] =
     useState("");
 
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const controlsHideTimer = useRef<number | null>(null);
+
+  const revealControls = useCallback(() => {
+    setControlsVisible(true);
+    if (controlsHideTimer.current !== null) window.clearTimeout(controlsHideTimer.current);
+    controlsHideTimer.current = window.setTimeout(() => {
+      setControlsVisible(false);
+      controlsHideTimer.current = null;
+    }, 4200);
+  }, []);
+
+  useEffect(() => {
+    revealControls();
+    return () => {
+      if (controlsHideTimer.current !== null) window.clearTimeout(controlsHideTimer.current);
+    };
+  }, [revealControls]);
+
   const [mediaBusy, setMediaBusy] =
     useState<MediaAction | null>(null);
 
@@ -871,7 +890,11 @@ function ConferenceWorkspace({
   }
 
   return (
-    <div className="conference-shell flex min-h-0 flex-1 flex-col">
+    <div
+      className="conference-shell flex min-h-0 flex-1 flex-col"
+      onPointerMove={revealControls}
+      onPointerDown={revealControls}
+    >
       <header className="conference-toolbar flex h-14 shrink-0 items-center justify-between border-b px-4 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
           <div className="min-w-0">
@@ -1000,7 +1023,7 @@ function ConferenceWorkspace({
         </section>
       </main>
 
-          <div className="relative z-30 flex h-16 shrink-0 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24] px-2 sm:gap-2">
+          <div className={`relative z-30 flex h-16 shrink-0 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24] px-2 transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-35 hover:opacity-100"}`}>
             <MediaButton
               icon="mic"
               label="Mic"
