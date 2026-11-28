@@ -1035,7 +1035,7 @@ function ConferenceWorkspace({
       </main>
 
           <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24]/90 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
-            <div className="pointer-events-auto flex min-h-10 items-center justify-center gap-1.5 rounded-xl sm:gap-2">
+            <div className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl transition-[opacity] duration-200 sm:gap-2 ${controlsVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
             <MediaButton
               icon="mic"
               label="Mic"
