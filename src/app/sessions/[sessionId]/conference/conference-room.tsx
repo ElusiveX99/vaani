@@ -950,7 +950,7 @@ function ConferenceWorkspace({
       )}
 
       <main
-        className={`conference-main-grid min-h-0 flex-1 gap-2 p-2 lg:gap-3 lg:p-3 ${
+        className={`relative conference-main-grid min-h-0 flex-1 gap-2 p-2 lg:gap-3 lg:p-3 ${
           readerAvailable ? "conference-main-grid-with-reader" : "conference-main-grid-readerless"
         }`}
         data-reader-active={readerAvailable ? "true" : "false"}
@@ -987,6 +987,7 @@ function ConferenceWorkspace({
                 return (
                   <div
                     key={`${participant.identity}-${trackRef.source}`}
+                    data-speaking={trackRef.source === Track.Source.Camera && participant.isSpeaking ? "true" : "false"}
                     className={trackRef.source === Track.Source.Camera && participant.isSpeaking ? "vaani-participant-tile relative min-w-0 overflow-hidden rounded-xl bg-[#392f3b] border-2 border-sky-400 shadow-[0_0_0_2px_rgba(56,189,248,0.22),0_0_18px_rgba(56,189,248,0.28)] transition-[border-color,box-shadow] duration-150" : "vaani-participant-tile relative min-w-0 overflow-hidden rounded-xl bg-[#392f3b] border-2 border-transparent transition-[border-color,box-shadow] duration-150"}
                   >
                     <ParticipantTile trackRef={trackRef} />
@@ -1033,7 +1034,7 @@ function ConferenceWorkspace({
         </section>
       </main>
 
-          <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24]/90 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-35"}`}>
+          <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-center gap-1.5 border-t border-[var(--conference-line)] bg-[#211d24]/90 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md transition-[opacity,transform] duration-200 sm:gap-2 ${controlsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
             <div className="pointer-events-auto flex min-h-10 items-center justify-center gap-1.5 rounded-xl sm:gap-2">
             <MediaButton
               icon="mic"
