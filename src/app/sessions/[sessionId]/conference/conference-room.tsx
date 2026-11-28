@@ -469,17 +469,44 @@ function ConferenceWorkspace({
   const canControlReader = membershipCanControlReader;
 
   useEffect(() => {
-    if (!workspaceOpen) return;
+    if (!workspaceOpen && !chatOpen) return;
 
-    const handleWorkspaceKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    const handleDismissibleSurfacePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (
+        workspaceOpen &&
+        !target.closest("#conference-workspace-panel") &&
+        !target.closest("[aria-controls=\"conference-workspace-panel\"]")
+      ) {
         setWorkspaceOpen(false);
+      }
+
+      if (
+        chatOpen &&
+        !target.closest("[data-conference-chat-panel]") &&
+        !target.closest("[aria-label=\"Chat\"]")
+      ) {
+        setChatOpen(false);
       }
     };
 
-    window.addEventListener("keydown", handleWorkspaceKeyDown);
-    return () => window.removeEventListener("keydown", handleWorkspaceKeyDown);
-  }, [workspaceOpen]);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setWorkspaceOpen(false);
+      setChatOpen(false);
+      setParticipantsOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handleDismissibleSurfacePointerDown);
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleDismissibleSurfacePointerDown);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [workspaceOpen, chatOpen]);
 
   const handleDocumentAvailabilityChange =
     useCallback(
@@ -875,14 +902,7 @@ function ConferenceWorkspace({
       </header>
 
       {workspaceOpen && (
-        <>
-          <button
-            type="button"
-            aria-label="Minimize workspace"
-            onClick={() => setWorkspaceOpen(false)}
-            className="absolute inset-0 z-40 cursor-default bg-transparent"
-          />
-          <div
+        <div
             id="conference-workspace-panel"
             className="absolute right-3 top-[4.5rem] z-50 flex max-h-[min(72svh,38rem)] w-[min(94vw,30rem)] flex-col gap-2 overflow-y-auto rounded-2xl border border-[var(--conference-line)] bg-[#302a34] p-3 shadow-2xl"
           >
@@ -902,8 +922,7 @@ function ConferenceWorkspace({
             canManageDocuments={canManageDocuments}
           />
           <PdfUploader sessionId={sessionId} canManage={canManageDocuments} />
-          </div>
-        </>
+        </div>
       )}
 
       <main
