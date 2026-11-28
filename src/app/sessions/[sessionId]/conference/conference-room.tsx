@@ -368,8 +368,9 @@ function ConferenceWorkspace({
   }, [revealControls]);
 
   useEffect(() => {
-    revealControls();
+    const initialRevealTimer = window.setTimeout(revealControls, 0);
     return () => {
+      window.clearTimeout(initialRevealTimer);
       if (controlsHideTimer.current !== null) window.clearTimeout(controlsHideTimer.current);
     };
   }, [revealControls]);
@@ -388,7 +389,7 @@ function ConferenceWorkspace({
   const localUserId = getLiveKitUserId(localParticipant);
   const [membershipRole, setMembershipRole] = useState("participant");
   const [membershipCanControlReader, setMembershipCanControlReader] = useState(false);
-  const [connectionState, setConnectionState] = useState(room.state);
+  const [connectionState] = useState(room.state);
   const { status: realtimeStatus } = useConferenceRealtime();
 
   useEffect(() => {
