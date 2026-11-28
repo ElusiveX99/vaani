@@ -13,7 +13,6 @@ type DarshanRecord = {
 
 type Props = {
   sessionId: string;
-  localUserId: string;
 };
 
 export default function GaayanDarshan({ sessionId }: Props) {
@@ -182,14 +181,15 @@ export default function GaayanDarshan({ sessionId }: Props) {
         <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 sm:px-8">
           <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center py-8 sm:py-12">
             {darshan?.image_url ? (
-              <div className="relative flex max-h-[72svh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-[2rem] border border-[#d8bd9a]/18 bg-black/10 shadow-[0_30px_120px_rgba(0,0,0,.35)]">
+              <div className="relative flex max-h-[78svh] w-full max-w-6xl items-center justify-center overflow-hidden rounded-[2rem] border border-[#d8bd9a]/18 bg-black/10 px-2 py-2 shadow-[0_30px_120px_rgba(0,0,0,.35)] sm:px-4 sm:py-4">
                 <img
                   src={darshan.image_url}
                   alt={darshan.alt_text}
-                  className={`mx-auto block max-h-[72svh] w-full object-contain transition-opacity duration-500 ${imageReady ? "opacity-100" : "opacity-0"}`}
+                  className={`mx-auto block max-h-[74svh] max-w-full object-contain transition-opacity duration-500 ${imageReady ? "opacity-100" : "opacity-0"}`}
                   draggable={false}
                   loading="eager"
                   decoding="async"
+                  fetchPriority="high"
                   onLoad={() => setImageReady(true)}
                   onError={() => setImageReady(false)}
                 />
