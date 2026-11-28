@@ -405,7 +405,16 @@ export default function PersistentChat({
   }
 
   return (
-    <div
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Minimize gathering chat"
+          onClick={onClose}
+          className="absolute inset-0 z-30 cursor-default bg-transparent"
+        />
+      )}
+      <div
       className={`absolute right-3 top-3 bottom-3 z-40 flex min-h-0 w-[min(27rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-[1.35rem] border border-[#b99baf]/20 bg-[#211c25] shadow-[0_24px_80px_rgba(0,0,0,.48)] ring-1 ring-black/20 transition-[opacity,transform] duration-200 sm:right-4 sm:top-4 sm:bottom-4 ${
         open
           ? "visible translate-y-0 opacity-100"
@@ -570,6 +579,7 @@ export default function PersistentChat({
           {sending ? "..." : "Send"}
         </button>
       </form>
-    </div>
+      </div>
+    </>
   );
 }
