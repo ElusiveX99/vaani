@@ -80,9 +80,10 @@ export default function ConferenceRealtimeProvider({
   useEffect(() => {
     let active = true;
     const supabase = createClient();
-    // This Supabase project enforces private Realtime channels.
-    // The matching authorization policy is added in the migration
-    // 20261125150000_enable_private_conference_realtime.sql.
+
+    // The Vaani project requires private Realtime channels. The access token
+    // must be supplied to Realtime before the private channel is joined so the
+    // realtime.messages RLS policy can authorize the current Sakhi.
     const channel = supabase.channel(
       `conference-realtime:${sessionId}`,
       { config: { private: true } }
@@ -121,25 +122,78 @@ export default function ConferenceRealtimeProvider({
       );
     }
 
-    channel.subscribe((channelStatus: string, error?: Error) => {
-      if (error) {
-        console.error("Conference Realtime subscription error:", error);
-      }
-      if (!active) return;
-      if (channelStatus === "SUBSCRIBED") {
-        setStatus("connected");
-        publish();
-      } else if (
-        channelStatus === "CHANNEL_ERROR" ||
-        channelStatus === "TIMED_OUT"
-      ) {
+    let authListener: { unsubscribe: () => void } | null = null;
+
+    const subscribe = async () => {
+      try {
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
+
+        if (error) throw error;
+        if (!active) return;
+
+        if (!session?.access_token) {
+          setStatus("disconnected");
+          console.error(
+            "Conference Realtime could not start: no authenticated session."
+          );
+          return;
+        }
+
+        await supabase.realtime.setAuth(session.access_token);
+        if (!active) return;
+
+        authListener = supabase.auth.onAuthStateChange(
+          (_event, nextSession) => {
+            if (!active) return;
+
+            if (nextSession?.access_token) {
+              void supabase.realtime.setAuth(nextSession.access_token);
+              return;
+            }
+
+            void supabase.realtime.setAuth();
+            setStatus("disconnected");
+          }
+        ).data.subscription;
+
+        channel.subscribe((channelStatus: string, error?: Error) => {
+          if (error) {
+            console.error(
+              "Conference Realtime subscription error:",
+              error
+            );
+          }
+
+          if (!active) return;
+
+          if (channelStatus === "SUBSCRIBED") {
+            setStatus("connected");
+            publish();
+          } else if (
+            channelStatus === "CHANNEL_ERROR" ||
+            channelStatus === "TIMED_OUT"
+          ) {
+            setStatus("reconnecting");
+          } else if (channelStatus === "CLOSED") {
+            setStatus("disconnected");
+          } else if (channelStatus === "JOINING") {
+            setStatus("connecting");
+          }
+        });
+      } catch (error) {
+        if (!active) return;
+        console.error(
+          "Unable to initialize Conference Realtime:",
+          error
+        );
         setStatus("reconnecting");
-      } else if (channelStatus === "CLOSED") {
-        setStatus("disconnected");
-      } else if (channelStatus === "JOINING") {
-        setStatus("connecting");
       }
-    });
+    };
+
+    void subscribe();
 
     const handleOffline = () => {
       if (active) setStatus("disconnected");
@@ -153,6 +207,7 @@ export default function ConferenceRealtimeProvider({
 
     return () => {
       active = false;
+      authListener?.unsubscribe();
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
       void supabase.removeChannel(channel);
