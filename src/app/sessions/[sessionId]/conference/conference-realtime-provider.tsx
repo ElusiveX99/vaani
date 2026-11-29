@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
 export type ConferenceRealtimeStatus =
@@ -146,7 +147,7 @@ export default function ConferenceRealtimeProvider({
         if (!active) return;
 
         authListener = supabase.auth.onAuthStateChange(
-          (_event, nextSession) => {
+          (_event: AuthChangeEvent, nextSession: Session | null) => {
             if (!active) return;
 
             if (nextSession?.access_token) {
