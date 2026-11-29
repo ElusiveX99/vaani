@@ -108,15 +108,21 @@ export default function ConferenceRealtimeProvider({
       );
     };
 
-    const handleBroadcastChange = (payload: {
-      schema?: string;
-      table?: string;
-      operation?: string;
-      record?: Record<string, unknown> | null;
-      old_record?: Record<string, unknown> | null;
+    const handleBroadcastChange = (message: {
+      payload?: {
+        schema?: string;
+        table?: string;
+        operation?: string;
+        record?: Record<string, unknown> | null;
+        old_record?: Record<string, unknown> | null;
+      };
     }) => {
-      // realtime.broadcast_changes emits schema, table, operation, record,
-      // and old_record in its broadcast payload. Preserve that exact contract.
+      // supabase-js wraps database Broadcast data in the outer message's
+      // "payload" field. The database helper's row fields live one level
+      // deeper; reading them from the envelope silently drops every change.
+      const payload = message.payload;
+      if (!payload) return;
+
       const table = payload.table;
       const operation = payload.operation;
       if (
