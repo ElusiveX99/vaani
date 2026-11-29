@@ -24,7 +24,8 @@ export type ConferenceRealtimeTable =
   | "session_members"
   | "session_notifications"
   | "session_join_requests"
-  | "sessions";
+  | "sessions"
+  | "profiles";
 
 export type ConferenceRealtimeEvent = {
   sessionId: string;
@@ -73,6 +74,8 @@ const BROADCAST_TABLES = new Set([
   "session_documents",
   "session_reader_state",
   "session_messages",
+  "sessions",
+  "profiles",
 ]);
 
 export default function ConferenceRealtimeProvider({
@@ -137,7 +140,10 @@ export default function ConferenceRealtimeProvider({
       const next = payload.record ?? {};
       const previous = payload.old_record ?? {};
       const row = operation === "DELETE" ? previous : next;
-      if (String(row.session_id ?? "") !== sessionId) return;
+      const eventSessionId = table === "sessions"
+        ? String(row.id ?? "")
+        : String(row.session_id ?? "");
+      if (eventSessionId !== sessionId) return;
 
       publish({
         sessionId,

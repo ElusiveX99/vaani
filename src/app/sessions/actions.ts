@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
+import { RoomServiceClient } from "livekit-server-sdk";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -68,6 +69,23 @@ async function updateSessionLifecycle(
 
   if (error) {
     redirect(`/sessions/${sessionId}?error=${failure}`);
+  }
+
+  if (operation === "end_session") {
+    const apiKey = process.env.LIVEKIT_API_KEY;
+    const apiSecret = process.env.LIVEKIT_API_SECRET;
+    const livekitUrl = process.env.LIVEKIT_URL;
+    if (apiKey && apiSecret && livekitUrl) {
+      try {
+        const host = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+        const roomService = new RoomServiceClient(host, apiKey, apiSecret);
+        await roomService.deleteRoom(`vaani-${sessionId}`);
+      } catch (roomError) {
+        console.error("LiveKit room closure after session end failed:", roomError);
+      }
+    } else {
+      console.error("LiveKit room closure skipped: server credentials are unavailable.");
+    }
   }
 
   revalidatePath("/sessions");

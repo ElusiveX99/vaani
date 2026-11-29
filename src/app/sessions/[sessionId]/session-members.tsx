@@ -90,7 +90,7 @@ export default function SessionMembers({
         sessionId?: string;
         table?: string;
       } | null>).detail;
-      if (!detail || (detail.sessionId === sessionId && detail.table === "session_members")) {
+      if (!detail || (detail.sessionId === sessionId && ["session_members", "profiles"].includes(detail.table ?? ""))) {
         void refresh();
       }
     };

@@ -307,7 +307,13 @@ function ConferenceWorkspace({
   sessionId,
   title,
   onMembershipRevoked,
-}: Pick<Props, "sessionId" | "title"> & { onMembershipRevoked: () => void }) {
+  onSessionEnded,
+  onSessionDeleted,
+}: Pick<Props, "sessionId" | "title"> & {
+  onMembershipRevoked: () => void;
+  onSessionEnded: () => void;
+  onSessionDeleted: () => void;
+}) {
   const room = useRoomContext();
 
   const {
@@ -368,7 +374,31 @@ function ConferenceWorkspace({
   const [membershipRole, setMembershipRole] = useState("participant");
   const [membershipCanControlReader, setMembershipCanControlReader] = useState(false);
   const [connectionState, setConnectionState] = useState(room.state);
-  const { status: realtimeStatus } = useConferenceRealtime();
+  const { status: realtimeStatus, event: realtimeEvent } = useConferenceRealtime();
+
+  useEffect(() => {
+    const handleLifecycle = (browserEvent: Event) => {
+      const detail = (browserEvent as CustomEvent<{
+        sessionId?: string;
+        table?: string;
+        event?: string;
+        new?: Record<string, unknown>;
+      } | null>).detail;
+      if (!detail || detail.sessionId !== sessionId || detail.table !== "sessions") return;
+      if (detail.event === "DELETE") {
+        onSessionDeleted();
+        void room.disconnect();
+        return;
+      }
+      const status = String(detail.new?.status ?? "");
+      if (detail.event === "UPDATE" && ["ended", "cancelled"].includes(status)) {
+        onSessionEnded();
+        void room.disconnect();
+      }
+    };
+    window.addEventListener("vaani:conference-realtime", handleLifecycle);
+    return () => window.removeEventListener("vaani:conference-realtime", handleLifecycle);
+  }, [sessionId, room, onSessionEnded, onSessionDeleted]);
 
   useEffect(() => {
     if (!localUserId) return;
@@ -611,7 +641,7 @@ function ConferenceWorkspace({
       setParticipantProfiles(next);
     });
     return () => { active = false; };
-  }, [sessionId, participantUserKey]);
+  }, [sessionId, participantUserKey, realtimeEvent?.table === "profiles" ? realtimeEvent : null]);
 
 
   useEffect(() => {
@@ -1188,31 +1218,22 @@ export default function ConferenceRoom({
   const [error, setError] =
     useState("");
 
-  const [removed, setRemoved] =
-    useState(false);
+  const [removed, setRemoved] = useState(false);
+  const [exitState, setExitState] = useState<"ended" | "deleted" | null>(null);
 
   const handleMembershipRevoked = useCallback(() => setRemoved(true), []);
+  const handleSessionEnded = useCallback(() => {
+    setExitState((current) => current === "deleted" ? current : "ended");
+  }, []);
+  const handleSessionDeleted = useCallback(() => setExitState("deleted"), []);
 
   useEffect(() => {
-    if (!removed) {
-      return;
-    }
-
-    const timeout =
-      window.setTimeout(() => {
-        window.location.replace(
-          `/sessions/${sessionId}`
-        );
-      }, 1600);
-
-    return () =>
-      window.clearTimeout(
-        timeout
-      );
-  }, [
-    removed,
-    sessionId,
-  ]);
+    if (!exitState) return;
+    const timeout = window.setTimeout(() => {
+      window.location.replace("/sessions");
+    }, exitState === "deleted" ? 1800 : 2400);
+    return () => window.clearTimeout(timeout);
+  }, [exitState]);
 
   useEffect(() => {
     const controller =
@@ -1293,6 +1314,24 @@ export default function ConferenceRoom({
     return () =>
       controller.abort();
   }, [sessionId]);
+
+  if (exitState) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[var(--conference-bg)] px-5 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-[var(--conference-line)] bg-[#211d24] p-6 text-center shadow-2xl">
+          <h1 className="text-lg font-semibold">
+            {exitState === "deleted" ? "This gathering has been deleted" : "This session has ended"}
+          </h1>
+          <p className="mt-2 text-sm text-white/55">
+            {exitState === "deleted"
+              ? "The organizer deleted this ended gathering."
+              : "The conference has been closed by the organizer."}
+          </p>
+          <p className="mt-4 text-xs text-white/35">Returning to your gatherings…</p>
+        </div>
+      </main>
+    );
+  }
 
   if (removed) {
     return (
@@ -1376,16 +1415,11 @@ export default function ConferenceRoom({
           dynacast:
             true,
         }}
-        onDisconnected={(
-          reason
-        ) => {
-          if (
-            reason ===
-            DisconnectReason.PARTICIPANT_REMOVED
-          ) {
-            setRemoved(
-              true
-            );
+        onDisconnected={(reason) => {
+          if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+            setRemoved(true);
+          } else if (reason === DisconnectReason.ROOM_DELETED) {
+            handleSessionEnded();
           }
         }}
         onError={(
@@ -1417,6 +1451,8 @@ export default function ConferenceRoom({
           sessionId={sessionId}
           title={title}
           onMembershipRevoked={handleMembershipRevoked}
+          onSessionEnded={handleSessionEnded}
+          onSessionDeleted={handleSessionDeleted}
         />
 
         <RoomAudioRenderer />

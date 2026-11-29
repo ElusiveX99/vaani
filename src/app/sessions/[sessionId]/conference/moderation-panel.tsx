@@ -97,7 +97,7 @@ export default function ModerationPanel({
         active &&
         (!detail ||
           (detail.sessionId === sessionId &&
-            detail.table === "session_members"))
+            ["session_members", "profiles"].includes(detail.table ?? "")))
       ) {
         void refreshRoles();
       }

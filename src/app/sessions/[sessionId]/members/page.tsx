@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import SiteHeader from "@/components/site-header";
 import SessionMembers from "../session-members";
+import SessionRealtimeRefresh from "@/components/session-realtime-refresh";
 
 export const instant = false;
 
@@ -70,6 +71,7 @@ export default async function SessionMembersPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-[var(--background)] text-[var(--ink)]">
+      <SessionRealtimeRefresh sessionId={sessionId} />
       <SiteHeader name={name} email={email} avatarUrl={avatarUrl} />
       <div className="page-shell py-8 sm:py-10">
         <Link href={`/sessions/${sessionId}`} className="text-sm font-medium text-[var(--plum)] hover:underline">
