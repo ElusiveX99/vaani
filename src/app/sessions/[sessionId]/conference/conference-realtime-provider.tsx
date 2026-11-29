@@ -58,15 +58,22 @@ type Props = {
   children: ReactNode;
 };
 
+// High-value conference surfaces use database-triggered Broadcast so every
+// connected member receives one private room event without relying on the
+// Postgres Changes subscription pipeline. Membership/lifecycle tables remain
+// on Postgres Changes with their table-level SELECT policies.
 const REALTIME_TABLES = [
-  { table: "session_documents", filterColumn: "session_id" },
-  { table: "session_reader_state", filterColumn: "session_id" },
-  { table: "session_messages", filterColumn: "session_id" },
   { table: "session_members", filterColumn: "session_id" },
   { table: "session_notifications", filterColumn: "session_id" },
   { table: "session_join_requests", filterColumn: "session_id" },
   { table: "sessions", filterColumn: "id" },
 ] as const;
+
+const BROADCAST_TABLES = new Set([
+  "session_documents",
+  "session_reader_state",
+  "session_messages",
+]);
 
 export default function ConferenceRealtimeProvider({
   sessionId,
@@ -100,6 +107,46 @@ export default function ConferenceRealtimeProvider({
         })
       );
     };
+
+    const handleBroadcastChange = (payload: {
+      schema?: string;
+      table?: string;
+      operation?: string;
+      record?: Record<string, unknown> | null;
+      old_record?: Record<string, unknown> | null;
+    }) => {
+      const table = payload.table;
+      const operation = payload.operation;
+      if (
+        payload.schema !== "public" ||
+        !table ||
+        !BROADCAST_TABLES.has(table) ||
+        (operation !== "INSERT" && operation !== "UPDATE" && operation !== "DELETE")
+      ) {
+        return;
+      }
+
+      const next = payload.record ?? {};
+      const previous = payload.old_record ?? {};
+      const row = operation === "DELETE" ? previous : next;
+      if (String(row.session_id ?? "") !== sessionId) return;
+
+      publish({
+        sessionId,
+        table: table as ConferenceRealtimeTable,
+        event: operation,
+        new: next,
+        old: previous,
+      });
+    };
+
+    for (const operation of ["INSERT", "UPDATE", "DELETE"] as const) {
+      channel.on(
+        "broadcast",
+        { event: operation },
+        handleBroadcastChange
+      );
+    }
 
     for (const { table, filterColumn } of REALTIME_TABLES) {
       channel.on(
