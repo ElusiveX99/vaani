@@ -1204,6 +1204,36 @@ function ConferenceWorkspace({
     );
 }
 
+function ConferenceDeletionListener({
+  sessionId,
+  onDeleted,
+}: {
+  sessionId: string;
+  onDeleted: () => void;
+}) {
+  useEffect(() => {
+    const handleDeletion = (browserEvent: Event) => {
+      const detail = (browserEvent as CustomEvent<{
+        sessionId?: string;
+        table?: string;
+        event?: string;
+      } | null>).detail;
+      if (
+        detail?.sessionId === sessionId &&
+        detail.table === "sessions" &&
+        detail.event === "DELETE"
+      ) {
+        onDeleted();
+      }
+    };
+
+    window.addEventListener("vaani:conference-realtime", handleDeletion);
+    return () => window.removeEventListener("vaani:conference-realtime", handleDeletion);
+  }, [sessionId, onDeleted]);
+
+  return null;
+}
+
 export default function ConferenceRoom({
   sessionId,
   title,
@@ -1318,17 +1348,20 @@ export default function ConferenceRoom({
   if (exitState) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--conference-bg)] px-5 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-[var(--conference-line)] bg-[#211d24] p-6 text-center shadow-2xl">
-          <h1 className="text-lg font-semibold">
-            {exitState === "deleted" ? "This gathering has been deleted" : "This session has ended"}
-          </h1>
-          <p className="mt-2 text-sm text-white/55">
-            {exitState === "deleted"
-              ? "The organizer deleted this ended gathering."
-              : "The conference has been closed by the organizer."}
-          </p>
-          <p className="mt-4 text-xs text-white/35">Returning to your gatherings…</p>
-        </div>
+        <ConferenceRealtimeProvider sessionId={sessionId}>
+          <ConferenceDeletionListener sessionId={sessionId} onDeleted={handleSessionDeleted} />
+          <div className="w-full max-w-md rounded-2xl border border-[var(--conference-line)] bg-[#211d24] p-6 text-center shadow-2xl">
+            <h1 className="text-lg font-semibold">
+              {exitState === "deleted" ? "This gathering has been deleted" : "This session has ended"}
+            </h1>
+            <p className="mt-2 text-sm text-white/55">
+              {exitState === "deleted"
+                ? "The organizer deleted this ended gathering."
+                : "The conference has been closed by the organizer."}
+            </p>
+            <p className="mt-4 text-xs text-white/35">Returning to your gatherings…</p>
+          </div>
+        </ConferenceRealtimeProvider>
       </main>
     );
   }
@@ -1399,6 +1432,7 @@ export default function ConferenceRoom({
   return (
     <main className="flex h-screen h-[100dvh] flex-col overflow-hidden bg-[#111111] text-white">
       <ConferenceRealtimeProvider sessionId={sessionId}>
+      <ConferenceDeletionListener sessionId={sessionId} onDeleted={handleSessionDeleted} />
       <LiveKitRoom
         serverUrl={
           credentials.serverUrl
