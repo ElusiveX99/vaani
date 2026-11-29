@@ -111,12 +111,15 @@ export default function ConferenceRealtimeProvider({
     const handleBroadcastChange = (payload: {
       schema?: string;
       table?: string;
-      operation?: string;
-      record?: Record<string, unknown> | null;
-      old_record?: Record<string, unknown> | null;
+      eventType?: string;
+      new?: Record<string, unknown> | null;
+      old?: Record<string, unknown> | null;
     }) => {
+      // realtime.broadcast_changes emits the Postgres-change payload shape:
+      // schema, table, eventType, new, and old. These names are distinct from
+      // the Postgres Changes wire payload's record/old_record fields.
       const table = payload.table;
-      const operation = payload.operation;
+      const operation = payload.eventType;
       if (
         payload.schema !== "public" ||
         !table ||
@@ -126,8 +129,8 @@ export default function ConferenceRealtimeProvider({
         return;
       }
 
-      const next = payload.record ?? {};
-      const previous = payload.old_record ?? {};
+      const next = payload.new ?? {};
+      const previous = payload.old ?? {};
       const row = operation === "DELETE" ? previous : next;
       if (String(row.session_id ?? "") !== sessionId) return;
 
