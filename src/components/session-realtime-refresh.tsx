@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { AuthChangeEvent, RealtimePostgresChangesPayload, Session } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -40,7 +40,7 @@ export default function SessionRealtimeRefresh({ sessionId }: Props) {
       await supabase.realtime.setAuth(session.access_token);
       if (!active) return;
 
-      authListener = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      authListener = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
         if (nextSession?.access_token) {
           void supabase.realtime.setAuth(nextSession.access_token);
         } else {
@@ -144,7 +144,7 @@ export default function SessionRealtimeRefresh({ sessionId }: Props) {
       }
 
       channel = next;
-      next.subscribe((status, error) => {
+      next.subscribe((status: string, error?: Error) => {
         if (error) console.error("Session Realtime subscription error:", error);
         if (status === "SUBSCRIBED" && active) refresh();
       });
