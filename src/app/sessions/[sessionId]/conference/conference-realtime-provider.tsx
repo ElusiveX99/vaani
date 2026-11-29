@@ -67,7 +67,6 @@ const REALTIME_TABLES = [
   { table: "session_members", filterColumn: "session_id" },
   { table: "session_notifications", filterColumn: "session_id" },
   { table: "session_join_requests", filterColumn: "session_id" },
-  { table: "sessions", filterColumn: "id" },
 ] as const;
 
 const BROADCAST_TABLES = new Set([

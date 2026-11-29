@@ -89,10 +89,16 @@ export default function SessionRealtimeRefresh({ sessionId }: Props) {
           }
 
           if (
-            payload.table === "session_invite_links" ||
-            (payload.table === "profiles" &&
-              String(payload.record?.session_id ?? "") === sessionId)
-          ) refresh();
+            payload.table === "profiles" &&
+            String(payload.record?.session_id ?? "") === sessionId
+          ) {
+            window.dispatchEvent(new CustomEvent("vaani:conference-realtime", {
+              detail: { sessionId, table: "profiles", event: "UPDATE", new: payload.record ?? {}, old: {} },
+            }));
+            refresh();
+            return;
+          }
+          if (payload.table === "session_invite_links") refresh();
           return;
         }
 
@@ -107,12 +113,6 @@ export default function SessionRealtimeRefresh({ sessionId }: Props) {
 
       if (sessionId) {
         next = next
-          .on("postgres_changes", {
-            event: "*", schema: "public", table: "sessions", filter: `id=eq.${sessionId}`,
-          }, (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
-            if (payload.eventType === "DELETE") setDeleted(true);
-            else refresh();
-          })
           .on("postgres_changes", {
             event: "*", schema: "public", table: "session_members", filter: `session_id=eq.${sessionId}`,
           }, (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => {
@@ -135,9 +135,6 @@ export default function SessionRealtimeRefresh({ sessionId }: Props) {
           }, refresh);
       } else {
         next = next
-          .on("postgres_changes", {
-            event: "*", schema: "public", table: "sessions", filter: `created_by=eq.${session.user.id}`,
-          }, refresh)
           .on("postgres_changes", {
             event: "*", schema: "public", table: "session_members", filter: `user_id=eq.${session.user.id}`,
           }, refresh)
