@@ -357,7 +357,9 @@ function ConferenceWorkspace({
   const [
     readerAvailable,
     setReaderAvailable,
-  ] = useState(true);
+  ] = useState(false);
+
+  const readerAvailabilityRequest = useRef(0);
 
   const mediaActionLock =
     useRef(false);
@@ -477,9 +479,86 @@ function ConferenceWorkspace({
       []
     );
 
-  // The reader component is intentionally unmounted when no document is
-  // available. Keep this parent-level listener mounted so a later upload or
-  // remote document selection can mount the reader again.
+  // Resolve the authoritative active-reader state before mounting the PDF
+  // surface. A newly uploaded library row is not itself an opened document.
+  useEffect(() => {
+    let active = true;
+
+    const refreshReaderAvailability = async () => {
+      const requestId = ++readerAvailabilityRequest.current;
+      try {
+        const response = await fetch(
+          `/api/sessions/${sessionId}/reader`,
+          {
+            cache: "no-store",
+            credentials: "same-origin",
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Unable to check the active PDF.");
+        }
+        if (!active || requestId !== readerAvailabilityRequest.current) return;
+
+        setReaderAvailable(Boolean(result.document?.id));
+      } catch (error) {
+        if (!active || requestId !== readerAvailabilityRequest.current) return;
+        console.error("Conference reader availability check failed:", error);
+        setReaderAvailable(false);
+      }
+    };
+
+    const handleLocalDocumentMutation = (browserEvent: Event) => {
+      const detail = (browserEvent as CustomEvent<{
+        sessionId?: string;
+        stage?: string;
+      } | null>).detail;
+      if (
+        detail?.sessionId === sessionId &&
+        ["uploaded", "activated", "closed", "removed"].includes(detail.stage ?? "")
+      ) {
+        void refreshReaderAvailability();
+      }
+    };
+
+    const handleRealtimeDocumentChange = (browserEvent: Event) => {
+      const detail = (browserEvent as CustomEvent<{
+        sessionId?: string;
+        table?: string;
+      } | null>).detail;
+      if (
+        detail?.sessionId === sessionId &&
+        (detail.table === "session_documents" ||
+          detail.table === "session_reader_state")
+      ) {
+        void refreshReaderAvailability();
+      }
+    };
+
+    void refreshReaderAvailability();
+    window.addEventListener(
+      "vaani:conference-document-mutated",
+      handleLocalDocumentMutation
+    );
+    window.addEventListener(
+      "vaani:conference-realtime",
+      handleRealtimeDocumentChange
+    );
+
+    return () => {
+      active = false;
+      readerAvailabilityRequest.current += 1;
+      window.removeEventListener(
+        "vaani:conference-document-mutated",
+        handleLocalDocumentMutation
+      );
+      window.removeEventListener(
+        "vaani:conference-realtime",
+        handleRealtimeDocumentChange
+      );
+    };
+  }, [sessionId]);
   useEffect(() => {
     const handleLocalDocumentMutation = (browserEvent: Event) => {
       const detail = (browserEvent as CustomEvent<{
