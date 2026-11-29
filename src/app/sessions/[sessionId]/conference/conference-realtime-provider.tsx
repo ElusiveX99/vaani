@@ -177,17 +177,41 @@ export default function ConferenceRealtimeProvider({
     const subscribe = async () => {
       try {
         const {
-          data: { session },
-          error,
+          data: { session: currentSession },
+          error: sessionError,
         } = await supabase.auth.getSession();
 
-        if (error) throw error;
+        if (sessionError) throw sessionError;
         if (!active) return;
 
+        let session = currentSession;
         if (!session?.access_token) {
           setStatus("disconnected");
           console.error(
             "Conference Realtime could not start: no authenticated session."
+          );
+          return;
+        }
+
+        // A conference can remain open after the browser has slept or the
+        // cached Supabase session has expired. Refresh near-expiry credentials
+        // before authorizing the private Realtime channel.
+        const expiresAt = Number(session.expires_at ?? 0);
+        if (expiresAt > 0 && expiresAt * 1000 <= Date.now() + 60_000) {
+          const {
+            data: { session: refreshedSession },
+            error: refreshError,
+          } = await supabase.auth.refreshSession();
+
+          if (refreshError) throw refreshError;
+          session = refreshedSession;
+        }
+
+        if (!active) return;
+        if (!session?.access_token) {
+          setStatus("disconnected");
+          console.error(
+            "Conference Realtime could not start: session refresh returned no access token."
           );
           return;
         }
