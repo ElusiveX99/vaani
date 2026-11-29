@@ -560,11 +560,9 @@ export default function PersistentChat({
 
         <button
           type="submit"
-          disabled={
-            sending ||
-            !input.trim() ||
-            !currentUserId
-          }
+          // Empty input is a no-op in sendMessage; do not let the
+          // composer content state disable the primary action after a send.
+          disabled={sending || !currentUserId}
           className="h-10 shrink-0 self-end rounded-xl bg-[#8a6682] px-3 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#a17a98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6b5cc] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {sending ? "..." : "Send"}

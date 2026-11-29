@@ -376,6 +376,24 @@ function ConferenceWorkspace({
   const [connectionState, setConnectionState] = useState(room.state);
   const { status: realtimeStatus, event: realtimeEvent } = useConferenceRealtime();
 
+  // Keep the toolbar in sync with LiveKit's actual connection lifecycle.
+  // Reading room.state only during render leaves the initial "disconnected"
+  // value stuck even after LiveKit successfully connects.
+  useEffect(() => {
+    const updateConnectionState = () => setConnectionState(room.state);
+
+    updateConnectionState();
+    room.on(RoomEvent.ConnectionStateChanged, updateConnectionState);
+    room.on(RoomEvent.Connected, updateConnectionState);
+    room.on(RoomEvent.Disconnected, updateConnectionState);
+
+    return () => {
+      room.off(RoomEvent.ConnectionStateChanged, updateConnectionState);
+      room.off(RoomEvent.Connected, updateConnectionState);
+      room.off(RoomEvent.Disconnected, updateConnectionState);
+    };
+  }, [room]);
+
   useEffect(() => {
     const handleLifecycle = (browserEvent: Event) => {
       const detail = (browserEvent as CustomEvent<{
